@@ -2,6 +2,40 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
+  // Play once per tab session, skip deep links and respect reduced motion.
+  const intro = document.querySelector('#studio-intro');
+  let seen = false;
+  try { seen = sessionStorage.getItem('base-intro-v1') === '1'; } catch (_) {}
+  if (intro && !reduced.matches && !seen && (!location.hash || location.hash === '#top') && scrollY < 20 && !document.hidden) {
+    let done = false, releaseTimer, fallbackTimer;
+    const skip = intro.querySelector('.intro-skip');
+    function releaseHero() { root.classList.remove('intro-hold'); }
+    function finishIntro() {
+      if (done) return;
+      done = true;
+      clearTimeout(releaseTimer); clearTimeout(fallbackTimer);
+      releaseHero(); root.classList.remove('intro-active'); intro.hidden = true;
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('visibilitychange', onVisibility);
+      reduced.removeEventListener('change', onPreference);
+      removeEventListener('pageshow', onRestore);
+      if (document.activeElement === skip) document.querySelector('.header .brand')?.focus({preventScroll:true});
+    }
+    function onKey(event) { if (event.key === 'Tab' || event.key === 'Escape') finishIntro(); }
+    function onVisibility() { if (document.hidden) finishIntro(); }
+    function onPreference(event) { if (event.matches) finishIntro(); }
+    function onRestore(event) { if (event.persisted) finishIntro(); }
+    skip.addEventListener('click', finishIntro);
+    intro.addEventListener('animationend', event => { if (event.target === intro && event.animationName === 'intro-exit') finishIntro(); });
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('visibilitychange', onVisibility);
+    reduced.addEventListener('change', onPreference);
+    addEventListener('pageshow', onRestore);
+    root.classList.add('intro-active','intro-hold'); intro.hidden = false;
+    try { sessionStorage.setItem('base-intro-v1','1'); } catch (_) {}
+    releaseTimer = setTimeout(releaseHero, 1500);
+    fallbackTimer = setTimeout(finishIntro, 2350);
+  }
   if (reduced.matches) return;
   // Preserve the heading's semantic text; wrap only individual words for clipping.
   const heading = document.querySelector('#hero-title');
