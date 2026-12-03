@@ -38,3 +38,11 @@ html.curtain-moving{scroll-behavior:auto}
 /* Fit the wordmark to the available width, including wide desktops and small phones. */
 .footer-wordmark{container-type:inline-size}.footer-wordmark span{font-size:clamp(42px,17vw,270px);font-size:20cqi;letter-spacing:-.065em}
 .header:is([data-tone="dark"],[data-tone="blue"]) .navlinks a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* Platform-independent vector arrows: never rendered as emoji. */
+.line-icon{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;flex-shrink:0;overflow:visible}
+.arrow,.nav-cta span[aria-hidden],.btn span[aria-hidden]{flex-shrink:0;line-height:1}
+.btn .line-icon,.nav-cta .line-icon{width:19px;height:19px}
+.service-arrow .line-icon{width:25px;height:25px}
+.textlink .line-icon,.back-top .line-icon{width:16px;height:16px}
+@media(max-width:480px){.btn .line-icon,.nav-cta .line-icon{width:17px;height:17px}}
