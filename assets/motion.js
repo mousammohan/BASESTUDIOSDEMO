@@ -2,13 +2,12 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
-  // Play once per tab session, skip deep links and respect reduced motion.
+  // Play once per tab session, bypass deep links and respect reduced motion.
   const intro = document.querySelector('#studio-intro');
   let seen = false;
   try { seen = sessionStorage.getItem('base-intro-stack-v1') === '1'; } catch (_) {}
   if (intro && !reduced.matches && !seen && (!location.hash || location.hash === '#top') && scrollY < 20 && !document.hidden) {
     let done = false, releaseTimer, fallbackTimer, countFrame;
-    const skip = intro.querySelector('.intro-skip');
     function releaseHero() { root.classList.remove('intro-hold'); }
     function finishIntro() {
       if (done) return;
@@ -19,13 +18,11 @@
       document.removeEventListener('visibilitychange', onVisibility);
       reduced.removeEventListener('change', onPreference);
       removeEventListener('pageshow', onRestore);
-      if (document.activeElement === skip) document.querySelector('.header .brand')?.focus({preventScroll:true});
     }
     function onKey(event) { if (event.key === 'Tab' || event.key === 'Escape') finishIntro(); }
     function onVisibility() { if (document.hidden) finishIntro(); }
     function onPreference(event) { if (event.matches) finishIntro(); }
     function onRestore(event) { if (event.persisted) finishIntro(); }
-    skip.addEventListener('click', finishIntro);
     intro.addEventListener('animationend', event => { if (event.target === intro && event.animationName === 'stack-screen-exit') finishIntro(); });
     document.addEventListener('keydown', onKey, true);
     document.addEventListener('visibilitychange', onVisibility);
@@ -72,11 +69,62 @@
     Array.from(group.children).forEach((el,i) => el.style.setProperty('--reveal-delay', `${(i % 3)*65}ms`));
   });
   document.querySelectorAll('#navlinks a').forEach((el,i)=>el.style.setProperty('--menu-i', i));
+  const story = document.querySelector('.studio-story');
+  if (story && 'IntersectionObserver' in window) {
+    root.classList.add('story-motion');
+    const storyObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        story.classList.add('story-in'); storyObserver.disconnect();
+      }
+    }, {threshold:0.06});
+    storyObserver.observe(story.querySelector('.story-top'));
+  }
+  // One-time masked text reveals on the remaining main section headings.
+  if ('IntersectionObserver' in window) {
+    const targets = [...document.querySelectorAll('main section h2:not(#studio-title), .type-signature')];
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('type-in'); observer.unobserve(entry.target);
+      });
+    }, {threshold: .08});
+    targets.forEach(target => {
+      if (!target.classList.contains('type-signature')) {
+        target.classList.add('type-heading');
+        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+        const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+        let wordIndex = 0;
+        nodes.forEach(node => {
+          const fragment = document.createDocumentFragment();
+          node.textContent.split(/(\s+)/).filter(Boolean).forEach(word => {
+            if (/^\s+$/.test(word)) { fragment.append(word); return; }
+            // Preserve trailing punctuation inside its existing colored inline span.
+            const mask = document.createElement('span'); mask.className = 'type-word';
+            mask.style.setProperty('--type-word', Math.min(wordIndex++, 12));
+            const inner = document.createElement('span'); inner.textContent = word;
+            mask.append(inner); fragment.append(mask);
+          });
+          node.replaceWith(fragment);
+        });
+      }
+      observer.observe(target);
+    });
+    root.classList.add('type-motion');
+    reduced.addEventListener('change', event => {
+      if (event.matches) { observer.disconnect(); root.classList.remove('type-motion'); }
+    });
+  }
   const progress = document.querySelector('.reading-progress');
   let pending = false;
   const draw = () => {
     pending = false;
     const max = root.scrollHeight - innerHeight;
+    if (story && !reduced.matches) {
+      const r=story.getBoundingClientRect();
+      const t=Math.max(0,Math.min(1,(innerHeight-r.top)/(r.height+innerHeight)));
+      story.style.setProperty('--story-progress',t.toFixed(3));
+      story.style.setProperty('--story-drift',`${(t-.5)*24}px`);
+    }
     if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1,Math.max(0,scrollY/max)) : 0})`;
   };
   const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(draw); } };
