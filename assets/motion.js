@@ -5,15 +5,15 @@
   // Play once per tab session, skip deep links and respect reduced motion.
   const intro = document.querySelector('#studio-intro');
   let seen = false;
-  try { seen = sessionStorage.getItem('base-intro-v1') === '1'; } catch (_) {}
+  try { seen = sessionStorage.getItem('base-intro-stack-v1') === '1'; } catch (_) {}
   if (intro && !reduced.matches && !seen && (!location.hash || location.hash === '#top') && scrollY < 20 && !document.hidden) {
-    let done = false, releaseTimer, fallbackTimer;
+    let done = false, releaseTimer, fallbackTimer, countFrame;
     const skip = intro.querySelector('.intro-skip');
     function releaseHero() { root.classList.remove('intro-hold'); }
     function finishIntro() {
       if (done) return;
       done = true;
-      clearTimeout(releaseTimer); clearTimeout(fallbackTimer);
+      clearTimeout(releaseTimer); clearTimeout(fallbackTimer); cancelAnimationFrame(countFrame);
       releaseHero(); root.classList.remove('intro-active'); intro.hidden = true;
       document.removeEventListener('keydown', onKey, true);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -26,15 +26,27 @@
     function onPreference(event) { if (event.matches) finishIntro(); }
     function onRestore(event) { if (event.persisted) finishIntro(); }
     skip.addEventListener('click', finishIntro);
-    intro.addEventListener('animationend', event => { if (event.target === intro && event.animationName === 'intro-exit') finishIntro(); });
+    intro.addEventListener('animationend', event => { if (event.target === intro && event.animationName === 'stack-screen-exit') finishIntro(); });
     document.addEventListener('keydown', onKey, true);
     document.addEventListener('visibilitychange', onVisibility);
     reduced.addEventListener('change', onPreference);
     addEventListener('pageshow', onRestore);
     root.classList.add('intro-active','intro-hold'); intro.hidden = false;
-    try { sessionStorage.setItem('base-intro-v1','1'); } catch (_) {}
-    releaseTimer = setTimeout(releaseHero, 1500);
-    fallbackTimer = setTimeout(finishIntro, 2350);
+    try { sessionStorage.setItem('base-intro-stack-v1','1'); } catch (_) {}
+    const count = intro.querySelector('.stack-count');
+    const track = intro.querySelector('.stack-track i');
+    const start = performance.now();
+    function tick(now) {
+      if (done) return;
+      const t = Math.min(1, (now-start)/1750);
+      const value = Math.round(100 * (t*t*(3-2*t)));
+      if (count) count.textContent = String(value).padStart(3,'0');
+      if (track) track.style.transform = `scaleX(${value/100})`;
+      if (t < 1) countFrame = requestAnimationFrame(tick);
+    }
+    countFrame = requestAnimationFrame(tick);
+    releaseTimer = setTimeout(releaseHero, 2650);
+    fallbackTimer = setTimeout(finishIntro, 3350);
   }
   if (reduced.matches) return;
   // Preserve the heading's semantic text; wrap only individual words for clipping.
