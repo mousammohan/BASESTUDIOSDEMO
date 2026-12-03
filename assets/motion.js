@@ -2,6 +2,15 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
+  // Measure the real sticky header, including safe area and any font/layout changes.
+  const siteHeader = document.querySelector('.header');
+  if (siteHeader) {
+    const syncHeader = () => root.style.setProperty('--header-measured', `${Math.ceil(siteHeader.getBoundingClientRect().height)}px`);
+    syncHeader();
+    if ('ResizeObserver' in window) new ResizeObserver(syncHeader).observe(siteHeader);
+    addEventListener('resize', syncHeader, {passive:true});
+    addEventListener('orientationchange', syncHeader, {passive:true});
+  }
   // Play once per tab session, bypass deep links and respect reduced motion.
   const intro = document.querySelector('#studio-intro');
   let seen = false;
@@ -71,13 +80,33 @@
   document.querySelectorAll('#navlinks a').forEach((el,i)=>el.style.setProperty('--menu-i', i));
   const story = document.querySelector('.studio-story');
   if (story && 'IntersectionObserver' in window) {
-    root.classList.add('story-motion');
+    const storyHeading = story.querySelector('.story-heading');
+    const storyVisual = story.querySelector('.story-visual');
+    const items = [[storyHeading, 'story-heading-in'], [storyVisual, 'story-visual-in']].filter(([el]) => el);
+    const show = (el, name) => el.classList.add(name);
     const storyObserver = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        story.classList.add('story-in'); storyObserver.disconnect();
-      }
-    }, {threshold:0.06});
-    storyObserver.observe(story.querySelector('.story-top'));
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const item = items.find(([el]) => el === entry.target);
+        if (item) show(...item);
+        storyObserver.unobserve(entry.target);
+      });
+    }, {threshold:0, rootMargin:'-12% 0px -8% 0px'});
+    items.forEach(([el]) => storyObserver.observe(el));
+    root.classList.add('story-motion');
+    // If the visitor jumps past the section or scrolls back, never strand hidden content.
+    const revealPassed = () => {
+      items.forEach(([el, name]) => {
+        if (el.getBoundingClientRect().bottom <= (siteHeader?.getBoundingClientRect().bottom || 0)) {
+          show(el, name); storyObserver.unobserve(el);
+        }
+      });
+    };
+    addEventListener('scroll', revealPassed, {passive:true});
+    revealPassed();
+    reduced.addEventListener('change', e => {
+      if (e.matches) {storyObserver.disconnect();items.forEach(item=>show(...item));root.classList.remove('story-motion');}
+    });
   }
   // One-time masked text reveals on the remaining main section headings.
   if ('IntersectionObserver' in window) {
@@ -120,10 +149,13 @@
     pending = false;
     const max = root.scrollHeight - innerHeight;
     if (story && !reduced.matches) {
-      const r=story.getBoundingClientRect();
-      const t=Math.max(0,Math.min(1,(innerHeight-r.top)/(r.height+innerHeight)));
+      // Track the visual itself rather than the much taller About section.
+      const r=(story.querySelector('.story-visual') || story).getBoundingClientRect();
+      const headerBottom=siteHeader?.getBoundingClientRect().bottom || 0;
+      const span=Math.max(1,innerHeight-headerBottom+r.height);
+      const t=Math.max(0,Math.min(1,(innerHeight-r.top)/span));
       story.style.setProperty('--story-progress',t.toFixed(3));
-      story.style.setProperty('--story-drift',`${(t-.5)*24}px`);
+      story.style.setProperty('--story-drift',`${(t-.5)*12}px`);
     }
     if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1,Math.max(0,scrollY/max)) : 0})`;
   };
