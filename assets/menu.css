@@ -1,0 +1,24 @@
+/* Full-screen navigation, based on the reference's editorial menu composition. */
+html.menu-locked,html.menu-locked body{overflow:hidden;overscroll-behavior:none}
+.studio-menu{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border:0;padding:0;background:#151b48;color:#fff;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff35 transparent;font-family:var(--sans)}
+.studio-menu::backdrop{background:#151b48}
+.studio-menu[open]{animation:studio-menu-enter .42s cubic-bezier(.2,.75,.2,1) both}
+.studio-menu[open].is-closing{animation:studio-menu-exit .24s ease-in both;pointer-events:none}
+.studio-menu .menu-shell{width:100%;max-width:1000px;min-height:100%;margin-inline:auto;display:flex;flex-direction:column;padding: max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));}
+.menu-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}
+.studio-menu .menu-brand{color:#fff;font-size:clamp(22px,5.8vw,35px);font-weight:600;letter-spacing:-.06em;gap:10px;white-space:nowrap}
+.studio-menu .menu-brand img{width:34px;height:34px;flex:none}
+.menu-close{display:grid;place-items:center;width:48px;height:48px;flex:none;padding:0;border-radius:50%;color:#f8f9ff;border:1px solid #ffffff32;background:#2b50ff24;box-shadow:inset 0 0 0 1px #ffffff0d;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:background .2s,border-color .2s,transform .2s;touch-action:manipulation}
+.menu-close:hover{background:#2b50ff50;border-color:#ffffff66}.menu-close:active{transform:scale(.94)}
+.studio-menu :focus-visible{outline:2px solid #aab9ff;outline-offset:4px}
+.menu-list{display:flex;flex-direction:column;margin-top:clamp(32px,8vh,76px);flex:1;justify-content:flex-start}
+.menu-list a{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #ffffff20;min-height:clamp(57px,10.6dvh,104px);padding:11px 3px 11px 0;font-size:clamp(28px,8vw,55px);font-weight:700;line-height:1.05;letter-spacing:-.05em;text-transform:uppercase;transition:color .22s ease;touch-action:manipulation}
+.menu-list a svg{flex:none;width:clamp(17px,4.8vw,25px);height:auto;color:#929bc3;transition:transform .25s ease,color .25s ease}
+.menu-list a:hover,.menu-list a:active{color:#aab9ff}.menu-list a:hover svg,.menu-list a:active svg{transform:translate(3px,-3px);color:#fff}
+.studio-menu[open] .menu-list a{animation:studio-link-enter .48s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(65ms + var(--menu-i,0)*45ms)}
+.menu-list a:nth-child(2){--menu-i:1}.menu-list a:nth-child(3){--menu-i:2}.menu-list a:nth-child(4){--menu-i:3}.menu-list a:nth-child(5){--menu-i:4}.menu-list a:nth-child(6){--menu-i:5}
+@keyframes studio-menu-enter{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes studio-menu-exit{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-12px)}}
+@keyframes studio-link-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-height:520px){.menu-list{margin-top:20px}.menu-list a{min-height:52px;font-size:29px}}
+@media(prefers-reduced-motion:reduce){.studio-menu,.studio-menu[open] .menu-list a{animation:none!important;transition:none!important}}

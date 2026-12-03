@@ -1,0 +1,40 @@
+/* Premium refinement — preserve the existing brand, with restrained motion. */
+:root{--grain:url('./grain.svg')}
+::selection{background:#2b50ff;color:#fff}::-moz-selection{background:#2b50ff;color:#fff}
+body{background-image:var(--grain);background-size:160px 160px}
+.dark,.contact,.footer{background-image:var(--grain);background-size:160px 160px;transition:background-color .85s cubic-bezier(.22,1,.36,1)}
+.premium-ready .dark:not(.tone-active){background-color:#202020}.premium-ready .contact:not(.tone-active){background-color:#3454eb}.premium-ready .footer:not(.tone-active){background-color:#202020}
+.header{transition:background-color .42s ease,color .42s ease,border-color .42s ease}
+.header[data-tone="dark"]{background:rgba(17,17,17,.91);color:#fff;border-bottom-color:#ffffff20}
+.header[data-tone="blue"]{background:rgba(43,80,255,.94);color:#fff;border-bottom-color:#ffffff30}
+.header[data-tone="dark"] :is(.nav-cta,.menu-toggle),.header[data-tone="blue"] :is(.nav-cta,.menu-toggle){background:#ffffff14;color:white;border-color:#ffffff3b;box-shadow:inset 0 1px 0 #ffffff16}
+.header:is([data-tone="dark"],[data-tone="blue"]) .navlinks a:hover{color:#c4cfff}
+.header:is([data-tone="dark"],[data-tone="blue"]) :focus-visible{outline-color:#fff}
+.header[data-tone="blue"] .reading-progress{background:#fff}
+/* A finite, full-viewport brand wipe for intentional section navigation. */
+.page-curtain{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#111;visibility:hidden;transform:translateY(101%);pointer-events:none}
+.page-curtain img{opacity:0;transform:scale(.92);transition:opacity .2s,transform .3s}
+.page-curtain.covering,.page-curtain.leaving{visibility:visible;pointer-events:auto}
+.page-curtain.covering{animation:curtain-cover .3s cubic-bezier(.65,0,.35,1) both}.page-curtain.covering img{opacity:1;transform:none}
+.page-curtain.leaving{animation:curtain-leave .36s cubic-bezier(.65,0,.35,1) both}
+@keyframes curtain-cover{from{transform:translateY(101%)}to{transform:translateY(0)}}
+@keyframes curtain-leave{from{transform:translateY(0)}to{transform:translateY(-101%)}}
+html.curtain-moving{scroll-behavior:auto}
+/* Magnetic translation is independent of the existing press-scale animation. */
+@media(hover:hover) and (pointer:fine){.magnetic{translate:var(--mag-x,0px) var(--mag-y,0px);transition:translate .35s var(--motion-ease),background .22s,border-color .22s,box-shadow .22s,transform .22s,color .22s}.magnetic.magnet-live{transition:translate .13s ease-out,background .22s,border-color .22s,box-shadow .22s,transform .22s,color .22s}}
+.arrow,.nav-cta span[aria-hidden],.btn span[aria-hidden],.menu-list svg{display:inline-block;transition:transform .35s var(--motion-ease);transform-origin:center}
+@media(hover:hover){:is(a,button):hover .arrow,:is(a,button):hover span[aria-hidden]{transform:translate(3px,-3px)}.hero-actions .primary:hover .arrow{transform:translate(3px,3px)}.wizard-back:hover .arrow{transform:translateX(-3px)}.back-top:hover .arrow{transform:translateY(-3px)}}
+@media(hover:none),(pointer:coarse){:is(.btn,.nav-cta,.menu-toggle,.menu-close,.back-top,.inquiry-link,.about-copy .textlink):active{transform:scale(.96);transition-duration:.13s}.menu-list a:active{color:#b4c0ff;transform:translateX(3px)}:is(a,button):active .arrow{transform:translate(2px,-2px)}}
+/* Three-step inquiry; fields remain in the DOM and retain values when going back. */
+.inquiry-wizard{display:grid;align-content:start;gap:22px;min-width:0}
+.inquiry-wizard [hidden]{display:none!important}.wizard-progress{display:grid;gap:12px}.wizard-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.025em;color:#fff}.wizard-meta #wizard-count{font-family:var(--mono)}
+.wizard-track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wizard-track span{height:3px;border-radius:10px;background:#ffffff38;transition:background .35s}.wizard-track span.complete{background:#fff}
+.wizard-step{margin:0;padding:0;border:0;min-width:0;width:100%}.wizard-step legend{padding:0;margin:0 0 20px;font-size:clamp(23px,3vw,33px);line-height:1.15;font-weight:500;letter-spacing:-.04em;color:#fff}.wizard-step legend:focus{outline:none}.wizard-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}.wizard-step.step-enter{animation:step-enter .38s var(--motion-ease) both}@keyframes step-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wizard-actions{display:flex;gap:10px;align-items:stretch}.contact .form .wizard-actions .btn{width:auto;flex:1;justify-content:space-between;min-height:52px}.contact .form .wizard-actions .wizard-back{flex:0 1 auto;background:#ffffff15;color:#fff;border-color:#ffffff60;box-shadow:inset 0 1px 0 #ffffff20}.contact .form .wizard-actions .wizard-back:hover{background:#ffffff26;color:white}.review-note{font-size:14px;color:#e1e5ff;margin:0 0 14px;line-height:1.5}.wizard-review{margin:0}.wizard-review>div{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr);gap:12px;border-bottom:1px solid #ffffff32;padding:12px 0;font-size:14px;line-height:1.5}.wizard-review dt{color:#e1e5ff}.wizard-review dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.wizard-review>div:last-child{grid-template-columns:1fr;gap:6px}.form-status{overflow-wrap:anywhere}
+/* Full-width typographic signature, one-time reveal; no infinite animation. */
+.footer-wordmark{overflow:hidden;margin:8px 0 20px;line-height:.9;user-select:none}.footer-wordmark span{display:block;font-size:clamp(39px,12vw,200px);font-weight:500;letter-spacing:-.075em;color:#f3f2ee;white-space:nowrap;padding-bottom:.14em;transform-origin:bottom left}.premium-ready .footer-wordmark:not(.wordmark-in) span{transform:translateY(105%);opacity:0}.premium-ready .footer-wordmark.wordmark-in span{animation:footer-rise .9s var(--motion-ease) both}@keyframes footer-rise{from{transform:translateY(105%);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:480px){.wizard-fields{grid-template-columns:1fr;gap:15px}.wizard-actions .btn{padding-inline:16px}.inquiry-wizard{gap:18px}.footer-wordmark{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.page-curtain{display:none!important}.premium-ready .footer-wordmark span{opacity:1!important;transform:none!important;animation:none!important}.magnetic{translate:none!important}.header,.dark,.contact,.footer{transition:none!important}}
+/* Fit the wordmark to the available width, including wide desktops and small phones. */
+.footer-wordmark{container-type:inline-size}.footer-wordmark span{font-size:clamp(42px,17vw,270px);font-size:20cqi;letter-spacing:-.065em}
+.header:is([data-tone="dark"],[data-tone="blue"]) .navlinks a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
