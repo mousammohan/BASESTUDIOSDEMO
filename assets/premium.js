@@ -12,15 +12,53 @@
   document.addEventListener('click',event=>{const a=event.target.closest('a[href^="#"]');if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.closest('dialog')||a.classList.contains('skip'))return;const hash=a.getAttribute('href');if(!document.getElementById(hash.slice(1)))return;event.preventDefault();window.baseNavigate(hash);});
   document.querySelectorAll('.btn,.nav-cta,.menu-toggle,.about-copy .textlink,.back-top').forEach(el=>{el.classList.add('magnetic');let rect;const reset=()=>{rect=null;el.classList.remove('magnet-live');el.style.removeProperty('--mag-x');el.style.removeProperty('--mag-y');};el.addEventListener('pointerenter',()=>{if(fine.matches&&!reduced.matches){rect=el.getBoundingClientRect();el.classList.add('magnet-live');}});el.addEventListener('pointermove',e=>{if(!rect||!fine.matches||reduced.matches||e.pointerType!=='mouse')return;el.style.setProperty('--mag-x',`${Math.max(-7,Math.min(7,(e.clientX-rect.left-rect.width/2)*.15))}px`);el.style.setProperty('--mag-y',`${Math.max(-5,Math.min(5,(e.clientY-rect.top-rect.height/2)*.22))}px`);});el.addEventListener('pointerleave',reset);el.addEventListener('blur',reset);el.addEventListener('pointercancel',reset);fine.addEventListener('change',reset);reduced.addEventListener('change',reset);});
   const wordmark=document.querySelector('.footer-wordmark');if(wordmark){if('IntersectionObserver' in window&&!reduced.matches){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){wordmark.classList.add('wordmark-in');observer.disconnect();}},{threshold:.15});observer.observe(wordmark);}else wordmark.classList.add('wordmark-in');}
-  const form=document.querySelector('#inquiry');if(!form)return;
-  const steps=[...form.querySelectorAll('.wizard-step')],track=[...form.querySelectorAll('.wizard-track span')],back=document.querySelector('#wizard-back'),next=document.querySelector('#wizard-next'),count=document.querySelector('#wizard-count'),label=document.querySelector('#wizard-label'),review=document.querySelector('#wizard-review'),status=form.querySelector('.form-status');
-  const fields=[['Name','name'],['Business','business'],['Email','email'],['Project type','type'],['Budget','budget'],['Project description','description']],labels=['Your details','Project scope','Review'];let current=0;
-  const values=()=>fields.map(([label,key])=>[label,form.elements[key].value.trim()||'Not provided']);
-  function notice(message){status.hidden=!message;status.textContent=message;}
-  function renderReview(){review.replaceChildren();values().forEach(([label,value])=>{const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;row.append(dt,dd);review.append(row);});}
-  function showStep(index,focus=true){current=index;steps.forEach((step,i)=>{step.hidden=i!==index;step.classList.remove('step-enter');});steps[index].classList.add('step-enter');count.textContent=`0${index+1} / 03`;label.textContent=labels[index];track.forEach((bar,i)=>bar.classList.toggle('complete',i<=index));back.hidden=index===0;next.firstChild.textContent=index===2?'Continue to WhatsApp ':'Continue ';notice('');if(index===2)renderReview();if(focus)steps[index].querySelector('legend').focus({preventScroll:true});}
-  function validStep(index){for(const input of steps[index].querySelectorAll('input,select,textarea')){if(input.required&&!input.value.trim())input.setCustomValidity('Please complete this field.');else if(input.id==='description'&&input.value.trim().length<10)input.setCustomValidity('Please enter at least 10 characters.');else input.setCustomValidity('');if(!input.reportValidity())return false;}return true;}
-  form.noValidate=true;form.querySelector('.wizard-progress').hidden=false;form.querySelector('.wizard-actions').hidden=false;next.disabled=false;showStep(0,false);
-  form.addEventListener('input',event=>{if(event.target.setCustomValidity)event.target.setCustomValidity('');});back.addEventListener('click',()=>{if(current>0)showStep(current-1);});
-  form.addEventListener('submit',event=>{event.preventDefault();if(form.elements.website.value)return;if(current<2){if(validStep(current))showStep(current+1);return;}for(let i=0;i<2;i++){const invalid=[...steps[i].querySelectorAll('input,select,textarea')].some(input=>!input.checkValidity()||(input.required&&!input.value.trim())||(input.id==='description'&&input.value.trim().length<10));if(invalid){showStep(i);validStep(i);return;}}const message='Hello basestudios! I would like to inquire about a project.\n\n'+values().map(([label,value])=>`${label}: ${value}`).join('\n\n')+'\n\nPlease let me know the next steps.';const url='https://wa.me/917994963016?text='+encodeURIComponent(message);notice('Opening WhatsApp. Review your message and tap Send to submit your inquiry.');window.location.assign(url);});
+  // Guided inquiry — existing navigation and motion above are unchanged.
+  const form = document.querySelector('#inquiry.guided-inquiry');
+  if (!form) return;
+  const steps = [...form.querySelectorAll('.wizard-step')], dots = [...form.querySelectorAll('.wizard-track span')];
+  const back = form.querySelector('#wizard-back'), count = form.querySelector('#wizard-count'), nextLabel = form.querySelector('#wizard-next-label'), status = form.querySelector('.form-status');
+  let current = 0;
+  const read = key => String(new FormData(form).get(key) || '').trim();
+  function notice(message = '') { status.textContent = message; status.hidden = !message; }
+  function showStep(index, focus = true) {
+    current = index;
+    steps.forEach((step, i) => { step.hidden = i !== index; step.classList.remove('step-enter'); });
+    steps[index].classList.add('step-enter');
+    count.textContent = `STEP ${index + 1} OF ${steps.length}`;
+    dots.forEach((dot, i) => { dot.classList.toggle('complete', i < index); dot.classList.toggle('current', i === index); });
+    back.hidden = index === 0;
+    nextLabel.textContent = index === steps.length - 1 ? 'Continue to WhatsApp' : 'Continue';
+    notice();
+    if (focus) steps[index].querySelector('legend').focus({preventScroll:true});
+  }
+  function validStep(index) {
+    const step = steps[index], firstRadio = step.querySelector('input[type="radio"]');
+    if (firstRadio && !read(firstRadio.name)) { notice('Please choose an option to continue.'); firstRadio.focus({preventScroll:true}); return false; }
+    for (const input of step.querySelectorAll('input:not([type="radio"]), textarea')) {
+      input.setCustomValidity(input.required && !input.value.trim() ? 'Please complete this field.' : '');
+      if (!input.reportValidity()) return false;
+    }
+    return true;
+  }
+  form.noValidate = true;
+  showStep(0, false); form.hidden = false;
+  form.addEventListener('input', event => { if (event.target.setCustomValidity) event.target.setCustomValidity(''); notice(); });
+  back.addEventListener('click', () => { if (current > 0) showStep(current - 1); });
+  document.querySelectorAll('a[data-service]').forEach(link => link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const match = [...form.querySelectorAll('input[name="type"]')].find(input => input.value === link.dataset.service);
+    if (match) { match.checked = true; showStep(0, false); }
+  }));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!validStep(current)) return;
+    if (current < steps.length - 1) { showStep(current + 1); return; }
+    for (let i=0; i<steps.length; i++) {
+      if ((i<3 && !read(['type','budget','timeline'][i])) || (i===4 && (!read('name') || !form.elements.email.validity.valid))) { showStep(i); validStep(i); return; }
+    }
+    const details = [['Project type','type'],['Budget','budget'],['Timeline','timeline'],['Project details','description'],['Name','name'],['Business','business'],['Email','email']];
+    const message = 'Hello basestudios! I would like to enquire about a project.\n\n' + details.filter(([,key])=>read(key)).map(([label,key])=>`${label}: ${read(key)}`).join('\n\n') + '\n\nPlease let me know the next steps.';
+    notice('Opening WhatsApp. Review your message and tap Send.');
+    window.location.assign('https://wa.me/917994963016?text=' + encodeURIComponent(message));
+  });
 })();
