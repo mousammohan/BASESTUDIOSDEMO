@@ -17,19 +17,21 @@
   if (!form) return;
   const steps = [...form.querySelectorAll('.wizard-step')], dots = [...form.querySelectorAll('.wizard-track span')];
   const back = form.querySelector('#wizard-back'), count = form.querySelector('#wizard-count'), nextLabel = form.querySelector('#wizard-next-label'), status = form.querySelector('.form-status');
-  let current = 0;
+  let current = 0, specificService = "";
+  const serviceMap = {"Website Design":"New website","Website Development":"New website","Business Websites":"New website","Website Redesign":"Website redesign","E-commerce Websites":"E-commerce","Landing Page Design":"Landing page","Website Maintenance":"Maintenance","Brand Identity & Digital Presence":"Something else"};
   const read = key => String(new FormData(form).get(key) || '').trim();
   function notice(message = '') { status.textContent = message; status.hidden = !message; }
   function showStep(index, focus = true) {
     current = index;
     steps.forEach((step, i) => { step.hidden = i !== index; step.classList.remove('step-enter'); });
     steps[index].classList.add('step-enter');
-    count.textContent = `STEP ${index + 1} OF ${steps.length}`;
+    count.textContent = `0${index + 1} / 0${steps.length}`;
+    if(index===2){form.querySelector("#summary-type").textContent=specificService || read("type");form.querySelector("#summary-budget").textContent=read("budget");}
     dots.forEach((dot, i) => { dot.classList.toggle('complete', i < index); dot.classList.toggle('current', i === index); });
     back.hidden = index === 0;
     nextLabel.textContent = index === steps.length - 1 ? 'Continue to WhatsApp' : 'Continue';
     notice();
-    if (focus) steps[index].querySelector('legend').focus({preventScroll:true});
+    if (focus) { steps[index].querySelector('legend').focus({preventScroll:true}); const rect=form.getBoundingClientRect(); const top=header.getBoundingClientRect().bottom+12; if(rect.top<top) window.scrollBy({top:rect.top-top,behavior:reduced.matches?'instant':'smooth'}); }
   }
   function validStep(index) {
     const step = steps[index], firstRadio = step.querySelector('input[type="radio"]');
@@ -42,22 +44,22 @@
   }
   form.noValidate = true;
   showStep(0, false); form.hidden = false;
-  form.addEventListener('input', event => { if (event.target.setCustomValidity) event.target.setCustomValidity(''); notice(); });
+  form.addEventListener('input', event => { if (event.target.name === 'type') specificService = ''; if (event.target.setCustomValidity) event.target.setCustomValidity(''); notice(); });
   back.addEventListener('click', () => { if (current > 0) showStep(current - 1); });
   document.querySelectorAll('a[data-service]').forEach(link => link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    const match = [...form.querySelectorAll('input[name="type"]')].find(input => input.value === link.dataset.service);
-    if (match) { match.checked = true; showStep(0, false); }
+    const match = [...form.querySelectorAll('input[name="type"]')].find(input => input.value === serviceMap[link.dataset.service]);
+    if (match) { match.checked = true; specificService = link.dataset.service; showStep(0, false); }
   }));
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!validStep(current)) return;
     if (current < steps.length - 1) { showStep(current + 1); return; }
     for (let i=0; i<steps.length; i++) {
-      if ((i<3 && !read(['type','budget','timeline'][i])) || (i===4 && (!read('name') || !form.elements.email.validity.valid))) { showStep(i); validStep(i); return; }
+      if ((i<2 && !read(['type','budget'][i])) || (i===2 && !read('name'))) { showStep(i); validStep(i); return; }
     }
-    const details = [['Project type','type'],['Budget','budget'],['Timeline','timeline'],['Project details','description'],['Name','name'],['Business','business'],['Email','email']];
-    const message = 'Hello basestudios! I would like to enquire about a project.\n\n' + details.filter(([,key])=>read(key)).map(([label,key])=>`${label}: ${read(key)}`).join('\n\n') + '\n\nPlease let me know the next steps.';
+    const details = [['Project type','type'],['Budget','budget'],['Name','name'],['Project details','description']];
+    const message = 'Hello basestudios! I would like to enquire about a project.\n\n' + details.filter(([,key])=>read(key)).map(([label,key])=>`${label}: ${key === "type" && specificService ? specificService : read(key)}`).join('\n\n') + '\n\nPlease let me know the next steps.';
     notice('Opening WhatsApp. Review your message and tap Send.');
     window.location.assign('https://wa.me/917994963016?text=' + encodeURIComponent(message));
   });

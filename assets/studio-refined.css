@@ -215,3 +215,47 @@ html{scroll-padding-top:var(--header-measured,calc(var(--nav-height) + var(--saf
 #contact .guided-inquiry .form-status{color:#263aaf;font-size:13px;margin:0;overflow-wrap:anywhere}
 @media(max-width:480px){#contact .guided-inquiry{padding:24px 16px;border-radius:22px;gap:18px}#contact .guided-inquiry .wizard-fields{grid-template-columns:minmax(0,1fr)}#contact .guided-inquiry .choice span{padding:11px 13px;min-height:44px}#contact .guided-inquiry .choice{font-size:13px}#contact .guided-inquiry .wizard-actions button{padding:12px 13px;font-size:13px}#contact .guided-inquiry .wizard-hint{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){#contact .guided-inquiry *,#contact .guided-inquiry .wizard-step.step-enter{animation:none!important;transition:none!important;transform:none!important}}
+
+/* Compact rounded Edition 01 — inquiry only. */
+#contact.compact-contact{background:#f2f3f3;background-image:none;color:#151515;scroll-margin-top:0;--contact-ink:#151515}
+#contact.compact-contact .section-head .index{color:#65676e}
+#contact.compact-contact .section-head h2{color:#151515;max-width:16ch}
+#contact.compact-contact .contact-intro p{color:#61636b;font-size:clamp(16px,1.45vw,20px)}
+#contact.compact-contact .contact-direct{color:#666970;border-color:#d7d9dd;margin-block:18px 0;padding-top:12px}
+#contact.compact-contact .contact-direct span{color:#2143df;font-weight:550}
+#contact.compact-contact .contact-mark{display:none}
+#contact.compact-contact .contact-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,84px);align-items:start}
+#contact.compact-contact .guided-inquiry{box-sizing:border-box;border-radius:clamp(26px,3vw,42px);border:1px solid #e8e9ec;background:#fff;box-shadow:0 12px 40px #11111109;max-width:610px;padding:clamp(22px,3.1vw,42px);gap:22px;text-align:left}
+#contact.compact-contact .guided-inquiry .wizard-progress{display:grid;gap:12px;justify-items:stretch;margin:0}
+#contact.compact-contact .guided-inquiry .wizard-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;letter-spacing:.11em;text-transform:uppercase}
+#contact.compact-contact .guided-inquiry .wizard-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#contact.compact-contact .guided-inquiry .wizard-track span{width:100%;height:4px;border-radius:999px;background:#e9eaee}
+#contact.compact-contact .guided-inquiry .wizard-track span.current{background:#2b50ff}
+#contact.compact-contact .guided-inquiry .wizard-track span.complete{background:#8a9bff}
+#contact.compact-contact .guided-inquiry legend{font-size:clamp(26px,3vw,40px);text-align:left;margin:0 0 8px;font-weight:650;line-height:1.12;letter-spacing:-.045em}
+#contact.compact-contact .guided-inquiry .wizard-hint{margin:0 0 20px;max-width:none;text-align:left;color:#65676e;font-size:14px}
+#contact.compact-contact .guided-inquiry .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#contact.compact-contact .guided-inquiry .choice{display:block;min-width:0;font-size:14px;font-weight:550}
+#contact.compact-contact .guided-inquiry .choice span{box-sizing:border-box;min-height:50px;height:100%;width:100%;padding:10px 8px;border-radius:999px;background:#f5f5f6;border:1px solid #e7e8ea;box-shadow:none;text-align:center;overflow-wrap:normal}
+#contact.compact-contact .guided-inquiry .choice input:checked+span{background:#171717;color:white;border-color:#171717}
+#contact.compact-contact .guided-inquiry [data-step="1"] .choice-grid{grid-template-columns:minmax(0,1fr)}
+#contact.compact-contact .guided-inquiry [data-step="1"] .choice span{justify-content:flex-start;padding-inline:18px}
+#contact.compact-contact .guided-inquiry [data-step="1"] .choice input:checked+span::after{content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:auto;margin-right:3px}
+#contact.compact-contact .guided-inquiry .wizard-fields{grid-template-columns:minmax(0,1fr);gap:14px}
+#contact.compact-contact .guided-inquiry .field :is(input,textarea){border-radius:20px;background:#f6f6f7;border-color:#e2e3e7}
+#contact.compact-contact .guided-inquiry .field textarea{min-height:92px}
+#contact.compact-contact .guided-inquiry .field small{font-weight:400;color:#72747c}
+#contact.compact-contact .guided-inquiry .wizard-actions{margin:0;gap:10px}
+#contact.compact-contact .guided-inquiry .wizard-actions button{min-height:52px;border-radius:999px}
+#contact.compact-contact .guided-inquiry .guided-back{width:52px;padding:0;flex:0 0 52px;position:relative}
+#contact.compact-contact .guided-inquiry .back-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#contact.compact-contact .guided-inquiry .guided-next{background:#2b50ff;border-color:#2b50ff;box-shadow:inset 0 1px 0 #ffffff30}
+#contact.compact-contact .guided-inquiry .form-note{font-size:12px;color:#72747a;margin:0;text-align:center;max-width:none}
+#contact.compact-contact .guided-inquiry .compact-summary{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+#contact.compact-contact .guided-inquiry .compact-summary span{border-radius:999px;background:#f1f3ff;color:#2442bd;padding:6px 10px;font-size:12px;overflow-wrap:anywhere}
+#contact.compact-contact .guided-inquiry .wizard-step.step-enter{animation:compact-step-in .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes compact-step-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#contact.compact-contact :focus-visible{outline-color:#2b50ff}
+@media(max-width:900px){#contact.compact-contact .contact-grid{grid-template-columns:minmax(0,1fr);gap:24px}#contact.compact-contact .contact-intro{max-width:610px}#contact.compact-contact .section-head{margin-bottom:20px}}
+@media(max-width:480px){#contact.compact-contact .guided-inquiry{padding:22px 16px;gap:18px}#contact.compact-contact .guided-inquiry .choice{font-size:13px}#contact.compact-contact .guided-inquiry .choice span{min-height:48px}#contact.compact-contact .guided-inquiry .wizard-hint{margin-bottom:16px}#contact.compact-contact .contact-direct{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){#contact.compact-contact .guided-inquiry .wizard-step.step-enter{animation:none!important}}
