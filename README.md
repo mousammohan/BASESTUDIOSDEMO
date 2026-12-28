@@ -1,9 +1,18 @@
-# basestudios — frontend-only portfolio
+# Base Studios — studio portfolio site
+
+**Live:** https://mousammohan.github.io/BASESTUDIOSDEMO/
 
 Static HTML, CSS, JavaScript and SVG assets. No Node.js, API, database, dependencies or build step.
 
 ## Preview
-Extract the ZIP and open index.html in a browser, or use any static web server. Links use relative paths.
+```bash
+git clone https://github.com/mousammohan/BASESTUDIOSDEMO.git
+cd BASESTUDIOSDEMO
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Opening `index.html` directly in a browser also works. Links use relative paths.
 
 ## Deploy
 Upload the extracted folder contents to any static hosting service. For Cloudflare Pages use no framework, no build command, and output directory `.`. GitHub Pages can publish the repository root. The `_headers` file is optional Cloudflare static security configuration.
